@@ -531,3 +531,12 @@ for (const [f, want] of [['23_residual_cnn_gap.json', 57098], ['24_residual_cnn_
   if (out === base || !/nn\.Linear\(784, 64, bias=False\)/.test(out)) { console.error('A symbol size edit did not reach a literal file'); process.exit(1); }
   console.log('literal file symbol size OK');
 }
+// The tic-tac-toe Q-network (self-play DQN, linked from the in-browser learner): 9 -> 128 -> 128 -> 9 with SiLU.
+{
+  const src = require('fs').readFileSync(__dirname + '/examples/networks/31_tictactoe_dqn.py', 'utf8');
+  const g = NN.importPython(src).graph;
+  const a = NN.generate(g).code, b = NN.generate(NN.importPython(a).graph).code;
+  let n = 0; for (const z of g.nodes) n += NN.paramCount(z, g.symbols) || 0;
+  if (a !== b || n !== 18953 || g.nodes.filter(z => z.type === 'act').length !== 2) { console.error('31_tictactoe_dqn failed: ' + n + ' parameters'); process.exit(1); }
+  console.log('31_tictactoe_dqn round trip OK, ' + n.toLocaleString('en-US') + ' parameters');
+}
